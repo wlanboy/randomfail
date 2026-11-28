@@ -1,12 +1,15 @@
-# Kubernetes Chaos Simulator – randomfail
+# Kubernetes Chaos Simulator: randomfail (Python/FastAPI)
 
-randomfail ist ein absichtlich instabiler FastAPI‑Service zur Simulation realer Ausfallszenarien in Kubernetes‑Clustern.
-Der Dienst erzeugt automatisch oder manuell verschiedene Fehlerzustände und ermöglicht so das gezielte Testen von:
+randomfail ist ein absichtlich instabiler FastAPI‑Service zur Simulation realer Ausfallszenarien in Kubernetes‑Clustern. Der Dienst erzeugt automatisch oder manuell verschiedene Fehlerzustände, an denen sich Probes, Self‑Healing, Autoscaling, Storage‑Limits und Graceful Shutdown beobachten lassen.
+
+Eine Variante in Go liegt im Repo [randomfail-golang](https://github.com/wlanboy/randomfail-golang).
+
+Im Einzelnen lassen sich damit gezielt testen:
 
 - Liveness‑ und Readiness‑Probes
 - Self‑Healing‑Mechanismen
 - HPA‑Reaktionen unter Last
-- PVC‑Limits und Storage‑Fehlern
+- PVC‑Limits und Storage‑Fehler
 - Graceful‑Shutdown‑Verhalten
 
 Der integrierte Chaos‑Zyklus wechselt in frei konfigurierbaren Intervallen automatisch zwischen verschiedenen Fehlerszenarien.
