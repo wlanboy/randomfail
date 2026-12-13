@@ -31,7 +31,7 @@ jobs:
       - name: Check requirements.txt
         # requirements.txt muss dem Export aus uv.lock entsprechen, sonst baut das Image andere Versionen
         run: |
-          uv export --format requirements-txt --no-hashes --no-dev -o requirements.txt
+          uv export --format requirements-txt --no-hashes --no-dev --no-emit-project -o requirements.txt
           git diff --exit-code requirements.txt
 
       - name: Lint & Syntax (Ruff)
