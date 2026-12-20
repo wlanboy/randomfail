@@ -15,6 +15,8 @@ Im Einzelnen lassen sich damit gezielt testen:
 Der integrierte Chaos‑Zyklus wechselt in frei konfigurierbaren Intervallen automatisch zwischen verschiedenen Fehlerszenarien.
 Zusätzlich lassen sich alle Szenarien jederzeit manuell über HTTP‑Endpoints auslösen — ideal für reproduzierbare Tests, Demos oder Chaos‑Engineering‑Workshops.
 
+Zu jedem Szenario und Aspekt gibt es eine eigene Seite im Ordner [docs](docs/README.md).
+
 ---
 
 ## Simulierte Fehlerzustände
