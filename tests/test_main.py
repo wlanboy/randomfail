@@ -147,6 +147,17 @@ class TestIndexEndpoint:
         assert css.status_code == 200
         assert "text/css" in css.headers["content-type"]
 
+    def test_favicon_redirects_to_svg(self, client):
+        """GET /favicon.ico redirects to the SVG icon linked from the page."""
+        state["request_count"] = 0
+        assert "/static/favicon.svg" in client.get("/").text
+        res = client.get("/favicon.ico", follow_redirects=False)
+        assert res.status_code == 301
+        assert res.headers["location"] == "/static/favicon.svg"
+        icon = client.get("/favicon.ico")
+        assert icon.status_code == 200
+        assert icon.headers["content-type"] == "image/svg+xml"
+
     def test_index_increments_request_count(self, client):
         """GET / increments request counter."""
         state["request_count"] = 0

@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 from multiprocessing.process import BaseProcess
 
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -170,6 +171,11 @@ def readyz(response: Response):
         response.status_code = 503
         return {"status": "not ready"}
     return {"status": "ready"}
+
+# Browser fragen /favicon.ico auch ohne <link rel="icon"> ab, etwa bei direkt geöffneten API-URLs
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> RedirectResponse:
+    return RedirectResponse("/static/favicon.svg", status_code=301)
 
 @app.get("/")
 async def index(request: Request):
