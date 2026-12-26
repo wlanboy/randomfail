@@ -38,9 +38,10 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 
 # Copy application files
-COPY --chown=appuser:appuser main.py /app/
-COPY --chown=appuser:appuser templates/ /app/templates/
-COPY --chown=appuser:appuser static/ /app/static/
+COPY main.py /app/
+COPY templates/ /app/templates/
+COPY static/ /app/static/
+COPY llms.txt /app/
 
 # Use non-root user
 USER appuser

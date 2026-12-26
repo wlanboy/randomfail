@@ -1,0 +1,44 @@
+# randomfail
+
+> Absichtlich instabiler FastAPI-Service, der in Kubernetes Ausfälle wie OOM-Kill, CPU-Last, Abstürze, volle Volumes, langsame Antworten, erschöpfte File-Descriptors und flatternde Readiness erzeugt.
+
+Ein Chaos-Zyklus wählt alle `CHAOS_INTERVAL` Sekunden (Default 300) zufällig eines der Szenarien OOM_KILL, CPU_BURN, SLOW_DEATH, STABLE, CRASH, DISK_FILL, SLOW_RESPONSE, FD_EXHAUSTION oder READINESS_FLAP und setzt vorher den Zustand zurück. Der erste Zyklus startet nach `CHAOS_STARTUP_DELAY` Sekunden. Mit `CHAOS_ENABLED=false` startet der Zyklus pausiert. Alle Szenarien lassen sich auch über `POST /chaos/*` auslösen. Nach SIGTERM wartet der Prozess `SIGTERM_DELAY` Sekunden (Default 30) und meldet in dieser Zeit `/healthz` als unhealthy.
+
+Start lokal mit `uv run --env-file .env uvicorn main:app --host 0.0.0.0 --port 8080`, im Container auf Port 8080. Alle Parameter kommen aus Umgebungsvariablen. Der Dienst hat keine Zugriffskontrolle und gehört nur in Test- und Demo-Umgebungen.
+
+## API
+
+- `GET /healthz`: Liveness und Startup. 200 `{"status": "ok", "scenario": ...}`, bei unhealthy 500 `{"status": "unhealthy", "scenario": ...}`.
+- `GET /readyz`: Readiness. 200 `{"status": "ready"}`, sonst 503 `{"status": "not ready"}`.
+- `GET /`: HTML-Seite mit Uhrzeit und aktivem Szenario. Bei `CHAOS_ENABLED=true` antwortet jede dritte Anfrage mit 500 `Chaos Error`.
+- `GET /status`: JSON mit `current_scenario`, `chaos_enabled`, `is_unhealthy`, `is_not_ready`, `request_count`, `memory_hoard_size_mb`, `fd_hoard_count` und `config` (Intervall, CPU-Burn, Chunk-Größe, Disk-Fill, FD-Limit).
+- `POST /chaos/reset`: setzt alle Chaos-Zustände zurück, Szenario `MANUAL_RESET`.
+- `POST /chaos/pause`: pausiert den Chaos-Zyklus, `{"chaos_enabled": false}`. Das aktive Szenario läuft weiter.
+- `POST /chaos/resume`: setzt den Chaos-Zyklus fort, `{"chaos_enabled": true}`.
+- `POST /chaos/oom`: fügt sofort 100 Speicher-Chunks hinzu (Default je 1 MB).
+- `POST /chaos/cpu`: startet `CPU_BURN_WORKERS` Prozesse für `CPU_BURN_DURATION` Sekunden.
+- `POST /chaos/crash`: beendet den Prozess sofort mit Exit-Code 1, ohne Antwort.
+- `POST /chaos/unhealthy`: schaltet den Health-Status um, `{"is_unhealthy": ...}`.
+- `POST /chaos/disk`: schreibt `DISK_FILL_SIZE_MB` MB nach `DISK_FILL_PATH/chaos_junk-<hostname>.bin`.
+- `POST /chaos/slow`: verzögert jeden Request um `SLOW_RESPONSE_DELAY` Sekunden, die Probes nur mit `SLOW_AFFECTS_PROBES=true`.
+- `POST /chaos/fd`: senkt das FD-Soft-Limit auf `FD_EXHAUSTION_LIMIT` und öffnet Dateien bis zum Limit.
+- `POST /chaos/flap`: schaltet die Readiness alle `READINESS_FLAP_INTERVAL` Sekunden um.
+- `GET /docs`, `GET /redoc`, `GET /openapi.json`: OpenAPI-Dokumentation von FastAPI.
+- `GET /llms.txt`: diese Datei als Text.
+
+Die `/chaos/*`-Endpunkte außer `/chaos/crash` antworten mit JSON, meist `{"message": ...}`.
+
+## Doku
+
+- [README](https://github.com/wlanboy/randomfail/blob/main/README.md): Szenarien, Kubernetes-Reaktionen, Endpunkte, Konfiguration.
+- [HTTP-Endpunkte](https://github.com/wlanboy/randomfail/blob/main/docs/api-endpunkte.md): Probes, Status und Chaos-Kontrolle.
+- [Konfiguration](https://github.com/wlanboy/randomfail/blob/main/docs/konfiguration.md): alle Umgebungsvariablen mit Defaults.
+- [Chaos-Zyklus](https://github.com/wlanboy/randomfail/blob/main/docs/chaos-zyklus.md): Ablauf des automatischen Zyklus.
+- [Health-Probes](https://github.com/wlanboy/randomfail/blob/main/docs/probes.md): Probe-Endpunkte und ihre Verdrahtung im Chart.
+- [Dokumentationsindex](https://github.com/wlanboy/randomfail/blob/main/docs/README.md): eine Seite pro Szenario.
+
+## Optional
+
+- [Lokaler Betrieb](https://github.com/wlanboy/randomfail/blob/main/docs/lokaler-betrieb.md): lokale Einrichtung, Start und Docker-Image.
+- [Kubernetes und Helm](https://github.com/wlanboy/randomfail/blob/main/docs/kubernetes-helm.md): Deployment mit dem Chart.
+- [Go-Variante](https://github.com/wlanboy/randomfail-golang): Simulator mit denselben Szenarien, in Go geschrieben.

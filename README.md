@@ -144,6 +144,7 @@ Der Service läuft ohne Fehler. Dient als Ruhephase zwischen den Chaos-Zyklen.
 |---|---|
 | `GET /` | HTML-Seite mit aktueller Uhrzeit und aktivem Szenario. Jede dritte Anfrage gibt HTTP 500 zurück (nur bei `CHAOS_ENABLED=true`). |
 | `GET /status` | JSON-Statusübersicht: aktives Szenario, Speicherverbrauch, FD-Anzahl, Konfiguration |
+| `GET /llms.txt` | Kurzbeschreibung des Dienstes und aller Endpunkte für LLMs (Text) |
 
 ### Chaos-Kontrolle
 

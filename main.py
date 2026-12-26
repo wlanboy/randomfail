@@ -11,9 +11,10 @@ import threading
 import time
 from contextlib import asynccontextmanager
 from multiprocessing.process import BaseProcess
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
-from fastapi.responses import RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -33,6 +34,7 @@ FD_EXHAUSTION_LIMIT = int(os.getenv("FD_EXHAUSTION_LIMIT", "1024"))  # Soft-Limi
 DISK_FILL_PATH = os.getenv("DISK_FILL_PATH", "/tmp")  # Verzeichnis für DISK_FILL, im Chart = volume.mountPath
 
 PROBE_PATHS = ("/healthz", "/readyz")
+LLMS_TXT = Path(__file__).resolve().parent / "llms.txt"
 DISK_WRITE_CHUNK = 1024 * 1024  # Disk-Fill in 1MB-Blöcken, um RAM-Spitzen zu vermeiden
 
 # Hostname im Dateinamen: bei einem RWX-Volume schreibt jeder Pod in seine eigene Datei,
@@ -176,6 +178,10 @@ def readyz(response: Response):
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon() -> RedirectResponse:
     return RedirectResponse("/static/favicon.svg", status_code=301)
+
+@app.get("/llms.txt", include_in_schema=False)
+def llms_txt() -> PlainTextResponse:
+    return PlainTextResponse(LLMS_TXT.read_text(encoding="utf-8"), media_type="text/plain; charset=utf-8")
 
 @app.get("/")
 async def index(request: Request):

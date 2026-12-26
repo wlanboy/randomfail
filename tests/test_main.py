@@ -158,6 +158,14 @@ class TestIndexEndpoint:
         assert icon.status_code == 200
         assert icon.headers["content-type"] == "image/svg+xml"
 
+    def test_llms_txt(self, client):
+        """GET /llms.txt serves the service description as plain text."""
+        response = client.get("/llms.txt")
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "text/plain; charset=utf-8"
+        assert response.text.startswith("# randomfail\n")
+        assert "/chaos/reset" in response.text
+
     def test_index_increments_request_count(self, client):
         """GET / increments request counter."""
         state["request_count"] = 0
