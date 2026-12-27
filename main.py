@@ -14,6 +14,7 @@ from multiprocessing.process import BaseProcess
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -144,9 +145,17 @@ async def lifespan(app: FastAPI):
     cancel_background_tasks()
     stop_cpu_burn()
 
+class RevalidatingStaticFiles(StaticFiles):
+    """StaticFiles mit Cache-Control: no-cache: der Browser fragt per ETag nach, 304 wenn unverändert."""
+
+    def file_response(self, *args, **kwargs) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
 app = FastAPI(lifespan=lifespan)
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", RevalidatingStaticFiles(directory="static"), name="static")
 
 templates = Jinja2Templates(directory="templates")
 
@@ -157,6 +166,9 @@ async def slow_response_middleware(request: Request, call_next):
     ):
         await asyncio.sleep(SLOW_RESPONSE_DELAY)
     return await call_next(request)
+
+# Zuletzt hinzugefügt und damit ganz außen: komprimiert auch die Antworten der Middleware davor.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # --- KUBERNETES PROBES ---
 
@@ -199,7 +211,8 @@ async def index(request: Request):
             "TIME": datetime.datetime.now(tz=datetime.UTC).astimezone().strftime("%H:%M:%S"),
             "SCENARIO": state["current_scenario"],
             "CHAOS_ENABLED": CHAOS_ENABLED,
-        }
+        },
+        headers={"Cache-Control": "no-cache"},
     )
 
 # --- CHAOS LOGIK ---

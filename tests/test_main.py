@@ -147,6 +147,15 @@ class TestIndexEndpoint:
         assert css.status_code == 200
         assert "text/css" in css.headers["content-type"]
 
+    def test_static_files_are_revalidated_and_gzipped(self, client):
+        """Static files and the page carry no-cache; large enough files are gzipped."""
+        state["request_count"] = 0
+        assert client.get("/").headers["cache-control"] == "no-cache"
+        css = client.get("/static/style.css", headers={"Accept-Encoding": "gzip"})
+        assert css.status_code == 200
+        assert css.headers["cache-control"] == "no-cache"
+        assert css.headers["content-encoding"] == "gzip"
+
     def test_favicon_redirects_to_svg(self, client):
         """GET /favicon.ico redirects to the SVG icon linked from the page."""
         state["request_count"] = 0
